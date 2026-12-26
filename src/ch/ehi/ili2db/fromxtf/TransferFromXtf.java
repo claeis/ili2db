@@ -141,6 +141,7 @@ public class TransferFromXtf {
 	private XtfidPool oidPool=null;
 	private ObjectPoolManager recman = null;
 	private java.util.Map<String, IomObject> objPool=null;
+	private long lastObjPoolKey=0;
 	private HashMap<String,HashSet<Long>> existingObjectsOfCurrentBasket=null;
 	private ArrayList<FixIomObjectExtRefs> delayedObjects=null;
 	private TrafoConfig trafoConfig=null;
@@ -659,7 +660,7 @@ public class TransferFromXtf {
 								}
 								if(!skipObj){
 								    HashMap<String, ClassStat> fixrefObjStat=stat.get(Long.toString(fixref.getBasketSqlId())).getObjStat();
-									doObject(globals.datasetName,fixref.getBasketSqlId(),fixref.getGenericDomains(),objPool.get(fixref.getRootTid()),fixrefObjStat);
+									doObject(globals.datasetName,fixref.getBasketSqlId(),fixref.getGenericDomains(),objPool.get(fixref.getObjPoolKey()),fixrefObjStat);
 									fixedObjects.add(fixref);
 								}
 							}
@@ -790,7 +791,7 @@ public class TransferFromXtf {
                     }
                     if(!skipObj){
                         globals.objStat=stat.get(Long.toString(fixref.getBasketSqlId())).getObjStat();
-                        doObject(globals.datasetName,fixref.getBasketSqlId(),fixref.getGenericDomains(),objPool.get(fixref.getRootTid()),globals.objStat);
+                        doObject(globals.datasetName,fixref.getBasketSqlId(),fixref.getGenericDomains(),objPool.get(fixref.getObjPoolKey()),globals.objStat);
                     }
                 }
             }
@@ -1398,13 +1399,15 @@ public class TransferFromXtf {
             }
 			oidPool.createObjSqlId(Ili2cUtility.getRootViewable(getCrsMappedOrSame((Viewable) modelele)).getScopedName(null),tag,tid);
 	 	}
-        objPool.put(tid,iomObj);
         FixIomObjectExtRefs extref=new FixIomObjectExtRefs(basketSqlId,genericDomains,tag,tid);
         allReferencesKnownHelper(iomObj, extref);
         if(!extref.needsFixing()){
             return true;
         }
         //EhiLogger.debug("needs fixing "+iomObj.getobjectoid());
+        // the tid is not a unique key: links without an OID, of different associations, get the same tid if they link the same objects
+        extref.setObjPoolKey(Long.toString(++lastObjPoolKey));
+        objPool.put(extref.getObjPoolKey(),iomObj);
         delayedObjects.add(extref);
 		return false;
 	}
