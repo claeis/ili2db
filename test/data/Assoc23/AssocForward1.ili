@@ -1,0 +1,27 @@
+INTERLIS 2.3;
+
+MODEL AssocForward1 (en) AT "mailto:localhost" VERSION "2026-12-26" =
+
+  TOPIC Test =
+
+    CLASS ClassA =
+    END ClassA;
+
+    CLASS ClassB =
+    END ClassB;
+
+    ASSOCIATION assocab1 =
+      a1 -- {0..*} ClassA;
+      b1 -- {0..*} ClassB;
+      attr1 : TEXT*10;
+    END assocab1;
+
+    ASSOCIATION assocab2 =
+      a2 -- {0..*} ClassA;
+      b2 -- {0..*} ClassB;
+      attr2 : TEXT*10;
+    END assocab2;
+
+  END Test;
+
+END AssocForward1.

@@ -2648,4 +2648,23 @@ public abstract class Assoc23Test {
         }
         assertExportXtf_NtoN_Extended(data);
     }
+    @Test
+    public void importXtf_NtoN_SameObjects_Forward() throws Exception
+    {
+        setup.resetDb();
+        File data=new File(TEST_DATA_DIR,"AssocForward1a.xtf");
+        Config config=setup.initConfig(data.getPath(),data.getPath()+".log");
+        Ili2db.setNoSmartMapping(config);
+        config.setFunction(Config.FC_IMPORT);
+        config.setDoImplicitSchemaImport(true);
+        config.setCreateFk(Config.CREATE_FK_YES);
+        config.setTidHandling(Config.TID_HANDLING_PROPERTY);
+        config.setImportTid(true);
+        config.setBasketHandling(Config.BASKET_HANDLING_READWRITE);
+        Ili2db.readSettingsFromDb(config);
+        Ili2db.run(config,null);
+        // two links between the same objects, both written before the objects
+        Ili2dbAssert.assertTableContainsValues(setup,"assocab1",new String[] {"attr1"},new String[][] {{"value1"}},null);
+        Ili2dbAssert.assertTableContainsValues(setup,"assocab2",new String[] {"attr2"},new String[][] {{"value2"}},null);
+    }
 }

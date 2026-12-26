@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TRANSFER xmlns="http://www.interlis.ch/INTERLIS2.3">
+<HEADERSECTION SENDER="test" VERSION="2.3"><MODELS><MODEL NAME="AssocForward1" VERSION="2026-12-26" URI="mailto:localhost"/></MODELS></HEADERSECTION>
+<DATASECTION>
+<AssocForward1.Test BID="b1">
+<AssocForward1.Test.assocab1><a1 REF="a"/><b1 REF="b"/><attr1>value1</attr1></AssocForward1.Test.assocab1>
+<AssocForward1.Test.assocab2><a2 REF="a"/><b2 REF="b"/><attr2>value2</attr2></AssocForward1.Test.assocab2>
+<AssocForward1.Test.ClassA TID="a"/>
+<AssocForward1.Test.ClassB TID="b"/>
+</AssocForward1.Test>
+</DATASECTION>
+</TRANSFER>

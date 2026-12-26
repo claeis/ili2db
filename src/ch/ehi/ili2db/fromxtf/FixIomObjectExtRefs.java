@@ -14,6 +14,7 @@ public class FixIomObjectExtRefs {
 	private long basketSqlId;
 	private String rootTid=null;
 	private String rootTag=null;
+	private String objPoolKey=null;
 	private HashMap<IomObject,Target> refs=new HashMap<IomObject,Target>();
     private Map<String, String> genericDomains=null;
 	private class Target{
@@ -41,6 +42,12 @@ public class FixIomObjectExtRefs {
 	}
 	public String getRootTag(){
 		return rootTag;
+	}
+	public String getObjPoolKey(){
+		return objPoolKey;
+	}
+	public void setObjPoolKey(String key){
+		objPoolKey=key;
 	}
 	public void addFix(IomObject refobj, Viewable targetClass,boolean isExternal) {
         Target target=new Target(isExternal);
