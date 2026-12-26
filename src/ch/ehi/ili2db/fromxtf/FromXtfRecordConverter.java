@@ -1367,8 +1367,7 @@ public class FromXtfRecordConverter extends AbstractRecordConverter {
 					}
 				}else if (type instanceof PolylineType){
 					 IomObject value= classAttr==null ? null : iomObj.getattrobj(attrName,0);
-					int actualEpsgCode = TransferFromIli.getEpsgCode(originalClass, tableAttr, genericDomains, defaultEpsgCode);
-					if (value != null && actualEpsgCode == epsgCode) {
+					if (value != null && TransferFromIli.getEpsgCode(originalClass, tableAttr, genericDomains, defaultEpsgCode) == epsgCode) {
 						boolean is3D=((CoordType)((PolylineType)type).getControlPointDomain().getType()).getDimensions().length==3;
 						ps.setObject(sqlParamIndex,geomConv.fromIomPolyline(value,epsgCode,is3D,getP((PolylineType)type, model, epsgCode)));
 					 }else{
@@ -1377,8 +1376,7 @@ public class FromXtfRecordConverter extends AbstractRecordConverter {
 					 sqlParamIndex++;
 				 }else if (type instanceof MultiPolylineType){
 					IomObject value= classAttr==null ? null : iomObj.getattrobj(attrName,0);
-					int actualEpsgCode = TransferFromIli.getEpsgCode(originalClass, tableAttr, genericDomains, defaultEpsgCode);
-					if (value != null && actualEpsgCode == epsgCode) {
+					if (value != null && TransferFromIli.getEpsgCode(originalClass, tableAttr, genericDomains, defaultEpsgCode) == epsgCode) {
 						boolean is3D=((CoordType)((MultiPolylineType)type).getControlPointDomain().getType()).getDimensions().length==3;
 						ps.setObject(sqlParamIndex,geomConv.fromIomMultiPolyline(value,epsgCode,is3D,getP((MultiPolylineType)type, model, epsgCode)));
 					}else{
@@ -1390,8 +1388,7 @@ public class FromXtfRecordConverter extends AbstractRecordConverter {
 					 }else if(createXtfLineTables){
                          IomObject value= classAttr==null ? null : iomObj.getattrobj(attrName,0);
                          IomObject iomMultiline=null;
-						 int actualEpsgCode = TransferFromIli.getEpsgCode(originalClass, tableAttr, genericDomains, defaultEpsgCode);
-						 if (value != null && actualEpsgCode == epsgCode) {
+						 if (value != null && TransferFromIli.getEpsgCode(originalClass, tableAttr, genericDomains, defaultEpsgCode) == epsgCode) {
                              iomMultiline=mapSurface2MultiPolyline(value);
                          }
                          if(iomMultiline!=null){
@@ -1405,8 +1402,7 @@ public class FromXtfRecordConverter extends AbstractRecordConverter {
                          sqlParamIndex++;
 					 }else{
 						 IomObject value= classAttr==null ? null : iomObj.getattrobj(attrName,0);
-						 int actualEpsgCode = TransferFromIli.getEpsgCode(originalClass, tableAttr, genericDomains, defaultEpsgCode);
-						 if (value != null && actualEpsgCode == epsgCode) {
+						 if (value != null && TransferFromIli.getEpsgCode(originalClass, tableAttr, genericDomains, defaultEpsgCode) == epsgCode) {
 							 boolean is3D=((CoordType)((AbstractSurfaceOrAreaType)type).getControlPointDomain().getType()).getDimensions().length==3;
 							 if(type instanceof SurfaceOrAreaType){
 								 Object geomObj = geomConv.fromIomSurface(value,epsgCode,((SurfaceOrAreaType)type).getLineAttributeStructure()!=null,is3D,getP((SurfaceOrAreaType)type, model, epsgCode));
@@ -1428,8 +1424,7 @@ public class FromXtfRecordConverter extends AbstractRecordConverter {
 							 }else{
 								 value= classAttr==null ? null : iomObj.getattrobj(ItfReader2.SAVED_GEOREF_PREFIX+attrName,0);
 							 }
-							 int actualEpsgCode = TransferFromIli.getEpsgCode(originalClass, tableAttr, genericDomains, defaultEpsgCode);
-							 if (value != null && actualEpsgCode == epsgCode) {
+							 if (value != null && TransferFromIli.getEpsgCode(originalClass, tableAttr, genericDomains, defaultEpsgCode) == epsgCode) {
 								boolean is3D=((CoordType)((AbstractSurfaceOrAreaType)type).getControlPointDomain().getType()).getDimensions().length==3;
 								ps.setObject(sqlParamIndex,geomConv.fromIomCoord(value,epsgCode,is3D));
 							 }else{

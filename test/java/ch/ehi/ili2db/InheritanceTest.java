@@ -1003,4 +1003,62 @@ public abstract class InheritanceTest {
             }
         }
     }
+
+    @Test
+    public void importXtf_GeomAttrOfSubclass_smart1() throws Exception {
+        setup.resetDb();
+        File data = new File(TEST_DATA_DIR, "GeomAttr1a.xtf");
+        Config config = setup.initConfig(data.getPath(), data.getPath() + ".log");
+        Ili2db.setNoSmartMapping(config);
+        config.setFunction(Config.FC_IMPORT);
+        config.setDoImplicitSchemaImport(true);
+        config.setCreateFk(Config.CREATE_FK_YES);
+        config.setInheritanceTrafo(Config.INHERITANCE_TRAFO_SMART1);
+        config.setDefaultSrsCode("2056");
+        config.setTidHandling(Config.TID_HANDLING_PROPERTY);
+        config.setImportTid(true);
+        config.setBasketHandling(Config.BASKET_HANDLING_READWRITE);
+        config.setDatasetName(DATASETNAME);
+        Ili2db.readSettingsFromDb(config);
+        Ili2db.run(config, null);
+
+        Ili2dbAssert.assertTableContainsValues(setup, "base", new String[]{"t_ili_tid", "t_type", "aname"}, new String[][]{
+                {"o1", "base", "base"},
+                {"o2", "subline", "line"},
+                {"o3", "subsurface", "surface"},
+                {"o4", "subtext", "text"},
+        }, null);
+    }
+
+    @Test
+    public void exportXtf_GeomAttrOfSubclass_smart1() throws Exception {
+        {
+            importXtf_GeomAttrOfSubclass_smart1();
+        }
+        File data = new File(TEST_DATA_DIR, "GeomAttr1a-out.xtf");
+        Config config = setup.initConfig(data.getPath(), data.getPath() + ".log");
+        config.setFunction(Config.FC_EXPORT);
+        config.setExportTid(true);
+        config.setDatasetName(DATASETNAME);
+        Ili2db.readSettingsFromDb(config);
+        Ili2db.run(config, null);
+
+        HashMap<String, IomObject> objs = new HashMap<String, IomObject>();
+        XtfReader reader = new XtfReader(data);
+        IoxEvent event = null;
+        do {
+            event = reader.read();
+            if (event instanceof ObjectEvent) {
+                IomObject iomObj = ((ObjectEvent) event).getIomObject();
+                objs.put(iomObj.getobjectoid(), iomObj);
+            }
+        } while (!(event instanceof EndTransferEvent));
+        reader.close();
+
+        Assert.assertEquals(4, objs.size());
+        Assert.assertEquals("GeomAttr1.TestA.Base oid o1 {aName base}", objs.get("o1").toString());
+        Assert.assertEquals("GeomAttr1.TestA.SubLine oid o2 {aName line, geom POLYLINE {sequence SEGMENTS {segment [COORD {C1 2600000.000, C2 1200000.000}, COORD {C1 2600010.000, C2 1200000.000}]}}}", objs.get("o2").toString());
+        Assert.assertEquals("GeomAttr1.TestA.SubSurface oid o3 {aName surface, surf MULTISURFACE {surface SURFACE {boundary BOUNDARY {polyline POLYLINE {sequence SEGMENTS {segment [COORD {C1 2600000.000, C2 1200000.000}, COORD {C1 2600010.000, C2 1200000.000}, COORD {C1 2600010.000, C2 1200010.000}, COORD {C1 2600000.000, C2 1200000.000}]}}}}}}", objs.get("o3").toString());
+        Assert.assertEquals("GeomAttr1.TestA.SubText oid o4 {aName text, geom abc}", objs.get("o4").toString());
+    }
 }

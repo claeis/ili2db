@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TRANSFER xmlns="http://www.interlis.ch/INTERLIS2.3">
+<HEADERSECTION SENDER="test" VERSION="2.3"><MODELS><MODEL NAME="GeomAttr1" VERSION="2026-12-26" URI="mailto:localhost"/></MODELS></HEADERSECTION>
+<DATASECTION>
+<GeomAttr1.TestA BID="b1">
+<GeomAttr1.TestA.Base TID="o1"><aName>base</aName></GeomAttr1.TestA.Base>
+<GeomAttr1.TestA.SubLine TID="o2"><aName>line</aName><geom><POLYLINE><COORD><C1>2600000.000</C1><C2>1200000.000</C2></COORD><COORD><C1>2600010.000</C1><C2>1200000.000</C2></COORD></POLYLINE></geom></GeomAttr1.TestA.SubLine>
+<GeomAttr1.TestA.SubSurface TID="o3"><aName>surface</aName><surf><SURFACE><BOUNDARY><POLYLINE><COORD><C1>2600000.000</C1><C2>1200000.000</C2></COORD><COORD><C1>2600010.000</C1><C2>1200000.000</C2></COORD><COORD><C1>2600010.000</C1><C2>1200010.000</C2></COORD><COORD><C1>2600000.000</C1><C2>1200000.000</C2></COORD></POLYLINE></BOUNDARY></SURFACE></surf></GeomAttr1.TestA.SubSurface>
+<GeomAttr1.TestA.SubText TID="o4"><aName>text</aName><geom>abc</geom></GeomAttr1.TestA.SubText>
+</GeomAttr1.TestA>
+</DATASECTION>
+</TRANSFER>
