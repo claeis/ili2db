@@ -10,7 +10,7 @@ public class ExpandStruct24Test extends ch.ehi.ili2db.ExpandStruct24Test {
     
     @Override
     protected AbstractTestSetup createTestSetup() {
-        return new GpkgTestSetup(GPKGFILENAME,DBURL);
+        return new GpkgTestSetup(GPKGFILENAME,DBURL,true);
     }
 		
 }

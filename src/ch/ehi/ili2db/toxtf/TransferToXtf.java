@@ -1169,7 +1169,7 @@ public class TransferToXtf {
 				// collect structvalues
 				while(!structQueue.isEmpty()){
 					AbstractStructWrapper wrapper=structQueue.remove(0);
-					dumpStructs(function,wrapper,fixref,genericDomains,aclass==iomTargetClass);
+					dumpStructs(function,wrapper,fixref,genericDomains,aclass!=iomTargetClass);
 				}
 				if(structWrapper==null){
 					if(!fixref.needsFixing() || out instanceof ItfWriter){
