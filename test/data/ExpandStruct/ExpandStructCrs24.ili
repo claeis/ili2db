@@ -1,0 +1,59 @@
+INTERLIS 2.4;
+
+MODEL ExpandStructCrs24_LV95
+  AT "mailto:localhost" VERSION "2026-12-27" =
+
+  DOMAIN
+    !!@CRS=EPSG:2056
+    HKoord = COORD 2460000.000 .. 2870000.000, 1045000.000 .. 1310000.000, ROTATION 2 -> 1;
+
+  TOPIC TestA =
+
+    STRUCTURE Part =
+      geom : HKoord;
+    END Part;
+
+    STRUCTURE Container =
+      !!@ili2db.mapping=EXPAND
+      part : Part;
+    END Container;
+
+    CLASS ClassA =
+      position : HKoord;
+      !!@ili2db.mapping=EXPAND
+      part : Part;
+      container : BAG {0..*} OF Container;
+    END ClassA;
+
+  END TestA;
+
+END ExpandStructCrs24_LV95.
+
+MODEL ExpandStructCrs24_LV03
+  AT "mailto:localhost" VERSION "2026-12-27" =
+
+  DOMAIN
+    !!@CRS=EPSG:21781
+    HKoord = COORD 460000.000 .. 870000.000, 45000.000 .. 310000.000, ROTATION 2 -> 1;
+
+  TOPIC TestA =
+
+    STRUCTURE Part =
+      geom : HKoord;
+    END Part;
+
+    STRUCTURE Container =
+      !!@ili2db.mapping=EXPAND
+      part : Part;
+    END Container;
+
+    CLASS ClassA =
+      position : HKoord;
+      !!@ili2db.mapping=EXPAND
+      part : Part;
+      container : BAG {0..*} OF Container;
+    END ClassA;
+
+  END TestA;
+
+END ExpandStructCrs24_LV03.

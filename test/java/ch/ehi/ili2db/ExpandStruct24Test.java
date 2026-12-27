@@ -263,5 +263,117 @@ public abstract class ExpandStruct24Test {
             reader.close();
         }
     }
+    private void importXtf_Geom(String xtfFile,String srsModelAssignment) throws Exception
+    {
+        setup.resetDb();
+        File data=new File(TEST_OUT,xtfFile);
+        Config config=setup.initConfig(data.getPath(),data.getPath()+".log");
+        Ili2db.setNoSmartMapping(config);
+        config.setFunction(Config.FC_IMPORT);
+        config.setDoImplicitSchemaImport(true);
+        config.setCreateFk(Config.CREATE_FK_YES);
+        config.setTidHandling(Config.TID_HANDLING_PROPERTY);
+        config.setImportTid(true);
+        config.setImportBid(true);
+        config.setBasketHandling(Config.BASKET_HANDLING_READWRITE);
+        config.setStructTrafo(Config.STRUCT_TRAFO_EXPAND);
+        config.setSrsModelAssignment(srsModelAssignment);
+        config.setUseEpsgInNames(srsModelAssignment!=null);
+        Ili2db.run(config,null);
+    }
+    @Test
+    public void exportXtf_Geom() throws Exception
+    {
+        importXtf_Geom("ExpandStructGeom24a.xtf",null);
+        File data=new File(TEST_OUT,"ExpandStructGeom24a-out.xtf");
+        Config config=setup.initConfig(data.getPath(),data.getPath()+".log");
+        config.setFunction(Config.FC_EXPORT);
+        config.setExportTid(true);
+        config.setModels("ExpandStructGeom24");
+        Ili2db.readSettingsFromDb(config);
+        Ili2db.run(config,null);
+        {
+            Xtf24Reader reader=new Xtf24Reader(data);
+            reader.setModel(compileModel("ExpandStructGeom24.ili"));
+            HashMap<String,IomObject> objs=readObjects(reader);
+            assertEquals(6,objs.size());
+            assertEquals("ExpandStructGeom24.TestA.ClassCoord oid 1 {part ExpandStructGeom24.TestA.PartCoord {geom COORD {C1 2600000.000, C2 1200000.000}}}",objs.get("1").toString());
+            assertEquals("ExpandStructGeom24.TestA.ClassCoord oid 2 {part ExpandStructGeom24.TestA.PartCoord {}}",objs.get("2").toString());
+            assertEquals("ExpandStructGeom24.TestA.ClassCoord oid 3 {}",objs.get("3").toString());
+            assertEquals("ExpandStructGeom24.TestA.ClassMultiCoord oid 4 {part ExpandStructGeom24.TestA.PartMultiCoord {geom MULTICOORD {coord [COORD {C1 2600000.000, C2 1200000.000}, COORD {C1 2600010.000, C2 1200000.000}]}}}",objs.get("4").toString());
+            assertEquals("ExpandStructGeom24.TestA.ClassSameName oid 5 {geom text, part ExpandStructGeom24.TestA.PartCoord {geom COORD {C1 2600000.000, C2 1200000.000}}}",objs.get("5").toString());
+            assertEquals("ExpandStructGeom24.TestA.ClassOtherCrs oid 6 {geom COORD {C1 2600000.000, C2 1200000.000}, part ExpandStructGeom24.TestA.PartLV03 {geom COORD {C1 600000.000, C2 200000.000}}}",objs.get("6").toString());
+        }
+    }
+    @Test
+    public void exportXtf_Geom_AlternativeCrs() throws Exception
+    {
+        assertExportCrs("ExpandStructCrs24_LV03","COORD {C1 600000.000, C2 200000.000}");
+    }
+    @Test
+    public void exportXtf_Geom_OriginalCrs() throws Exception
+    {
+        assertExportCrs(null,"COORD {C1 2600000.000, C2 1200000.000}");
+    }
+    private void assertExportCrs(String crsExportModels,String expectedCoord) throws Exception
+    {
+        importXtf_Geom("ExpandStructCrs24a.xtf","ExpandStructCrs24_LV95=ExpandStructCrs24_LV03");
+        {
+            // set value in alternative CRS
+            Connection jdbcConnection=null;
+            Statement stmt=null;
+            try{
+                jdbcConnection=setup.createConnection();
+                stmt=jdbcConnection.createStatement();
+                String table=setup.prefixName("classa");
+                stmt.executeUpdate("UPDATE "+setup.prefixName("container")+" SET part0_geom_21781=(SELECT position_21781 FROM "+table+" WHERE t_ili_tid='2')");
+                stmt.executeUpdate("UPDATE "+table+" SET part0_geom_21781=(SELECT position_21781 FROM "+table+" WHERE t_ili_tid='2') WHERE t_ili_tid='1'");
+            }finally {
+                if (stmt!=null) {
+                    stmt.close();
+                }
+                if(jdbcConnection!=null) {
+                    jdbcConnection.close();
+                }
+            }
+        }
+        File data=new File(TEST_OUT,"ExpandStructCrs24a-out.xtf");
+        Config config=setup.initConfig(data.getPath(),data.getPath()+".log");
+        config.setFunction(Config.FC_EXPORT);
+        config.setExportTid(true);
+        config.setModels("ExpandStructCrs24_LV95;ExpandStructCrs24_LV03");
+        config.setCrsExportModels(crsExportModels);
+        config.setValidation(false);
+        Ili2db.readSettingsFromDb(config);
+        Ili2db.run(config,null);
+        Xtf24Reader reader=new Xtf24Reader(data);
+        reader.setModel(compileModel("ExpandStructCrs24.ili"));
+        HashMap<String,IomObject> objs=readObjects(reader);
+        IomObject obj=objs.get("1");
+        assertEquals(expectedCoord,String.valueOf(obj.getattrobj("part",0).getattrobj("geom",0)));
+        assertEquals(expectedCoord,String.valueOf(obj.getattrobj("container",0).getattrobj("part",0).getattrobj("geom",0)));
+    }
+    private TransferDescription compileModel(String iliFile) throws Exception
+    {
+        Configuration ili2cConfig = new Configuration();
+        ili2cConfig.addFileEntry(new FileEntry(TEST_OUT + iliFile, FileEntryKind.ILIMODELFILE));
+        TransferDescription td = ch.interlis.ili2c.Ili2c.runCompiler(ili2cConfig);
+        assertNotNull(td);
+        return td;
+    }
+    private HashMap<String,IomObject> readObjects(Xtf24Reader reader) throws IoxException
+    {
+        HashMap<String,IomObject> objs=new HashMap<String,IomObject>();
+        IoxEvent event=reader.read();
+        while(!(event instanceof EndTransferEvent)) {
+            if(event instanceof ObjectEvent) {
+                IomObject iomObj=((ObjectEvent)event).getIomObject();
+                objs.put(iomObj.getobjectoid(),iomObj);
+            }
+            event=reader.read();
+        }
+        reader.close();
+        return objs;
+    }
 	
 }

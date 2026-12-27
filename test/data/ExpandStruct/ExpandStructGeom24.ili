@@ -1,0 +1,52 @@
+INTERLIS 2.4;
+
+MODEL ExpandStructGeom24
+  AT "mailto:localhost" VERSION "2026-12-27" =
+
+  DOMAIN
+    !!@CRS=EPSG:2056
+    HKoord = COORD 2460000.000 .. 2870000.000, 1045000.000 .. 1310000.000, ROTATION 2 -> 1;
+    !!@CRS=EPSG:21781
+    HKoordLV03 = COORD 460000.000 .. 870000.000, 45000.000 .. 310000.000, ROTATION 2 -> 1;
+    !!@CRS=EPSG:2056
+    MultiHKoord = MULTICOORD 2460000.000 .. 2870000.000, 1045000.000 .. 1310000.000, ROTATION 2 -> 1;
+
+  TOPIC TestA =
+
+    STRUCTURE PartCoord =
+      geom : HKoord;
+    END PartCoord;
+
+    STRUCTURE PartMultiCoord =
+      geom : MultiHKoord;
+    END PartMultiCoord;
+
+    STRUCTURE PartLV03 =
+      geom : HKoordLV03;
+    END PartLV03;
+
+    CLASS ClassCoord =
+      !!@ili2db.mapping=EXPAND
+      part : PartCoord;
+    END ClassCoord;
+
+    CLASS ClassMultiCoord =
+      !!@ili2db.mapping=EXPAND
+      part : PartMultiCoord;
+    END ClassMultiCoord;
+
+    CLASS ClassSameName =
+      geom : TEXT*10;
+      !!@ili2db.mapping=EXPAND
+      part : PartCoord;
+    END ClassSameName;
+
+    CLASS ClassOtherCrs =
+      geom : HKoord;
+      !!@ili2db.mapping=EXPAND
+      part : PartLV03;
+    END ClassOtherCrs;
+
+  END TestA;
+
+END ExpandStructGeom24.

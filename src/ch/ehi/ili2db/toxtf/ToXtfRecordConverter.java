@@ -72,6 +72,7 @@ public class ToXtfRecordConverter extends AbstractRecordConverter {
 	private Integer defaultEpsgCode=null;
     private HashMap<AttributeDef,EnumValueMap> enumCache=new HashMap<AttributeDef,EnumValueMap>();
     private boolean exportTid=false;
+    private String srsModelAssignment=null;
 
 	public final static java.util.Date PURE_GREGORIAN_CALENDAR = new java.util.Date(Long.MIN_VALUE);
 	public ToXtfRecordConverter(TransferDescription td1, NameMapping ili2sqlName,
@@ -82,6 +83,7 @@ public class ToXtfRecordConverter extends AbstractRecordConverter {
 		sqlid2xtfid=sqlidPool;
 		this.dbSchema=dbSchema;
 		exportTid=config.isExportTid();
+		srsModelAssignment=config.getSrsModelAssignment();
         if(defaultCrsAuthority!=null && defaultCrsCode!=null) {
             defaultEpsgCode=TransferFromIli.parseEpsgCode(defaultCrsAuthority+":"+defaultCrsCode);
         }
@@ -522,6 +524,7 @@ public class ToXtfRecordConverter extends AbstractRecordConverter {
 	               ViewableTransferElement obj = columnWrapper.getViewableTransferElement();
 				   AttributeDef attr = (AttributeDef) obj.obj;
 				   Iom_jObject iomObj=null;
+			        Viewable attrClass=iliClassForXtf; // class or structure that contains the attribute
 			        Map<? extends ch.interlis.ili2c.metamodel.Element,? extends ch.interlis.ili2c.metamodel.Element> structAttrs=null;
 			        if(columnWrapper.getStructAttrPath().getPath().length==1) {
 			            iomObj=iomMainObj;
@@ -531,14 +534,22 @@ public class ToXtfRecordConverter extends AbstractRecordConverter {
 		                   if(iomObj!=null) {
 	                           Viewable structClass=(Viewable) td.getElement(iomObj.getobjecttag());
 	                           structAttrs=getIomObjectAttrs(structClass);
+	                           attrClass=structClass;
+	                           if(iliClassForXtf!=iliClassForSelect) {
+	                               // export in alternative CRS
+	                               attrClass=(Viewable) TransferFromIli.getSrsMappingToAlternate(td, srsModelAssignment).get(structClass);
+	                               if(attrClass==null) {
+	                                   attrClass=structClass;
+	                               }
+	                           }
 		                   }else {
 		                       structAttrs=new HashMap<ch.interlis.ili2c.metamodel.Element,ch.interlis.ili2c.metamodel.Element>();
 		                   }
 			        }
                     if (mapAsTextCol(Ili2cUtility.getRootBaseAttr(attr))) {
-                        valuei = addAttrValueTXT(rs, valuei, sqlid, iomObj, columnWrapper,(AttributeDef)structAttrs.get(Ili2cUtility.getRootBaseAttr(attr)),structQueue,table,fixref,genericDomains,iliClassForXtf);
+                        valuei = addAttrValueTXT(rs, valuei, sqlid, iomObj, columnWrapper,(AttributeDef)structAttrs.get(Ili2cUtility.getRootBaseAttr(attr)),structQueue,table,fixref,genericDomains,attrClass);
                      } else {
-                        valuei = addAttrValue(rs, valuei, sqlid, iomObj, columnWrapper,(AttributeDef)structAttrs.get(Ili2cUtility.getRootBaseAttr(attr)),structQueue,table,fixref,genericDomains,iliClassForXtf);
+                        valuei = addAttrValue(rs, valuei, sqlid, iomObj, columnWrapper,(AttributeDef)structAttrs.get(Ili2cUtility.getRootBaseAttr(attr)),structQueue,table,fixref,genericDomains,attrClass);
                      }
 			   }else if(columnWrapper.isIliRole()){
                    ViewableTransferElement obj = columnWrapper.getViewableTransferElement();
